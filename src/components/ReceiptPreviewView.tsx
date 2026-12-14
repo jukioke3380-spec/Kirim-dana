@@ -97,10 +97,13 @@ export const ReceiptPreviewView: React.FC<ReceiptPreviewViewProps> = ({
         text: 'Struk berhasil dikirim ke printer thermal Bluetooth!',
       });
     } catch (err: any) {
-      console.error('Print error:', err);
+      const msg = err.message || 'Gagal mencetak ke printer. Pastikan Bluetooth aktif dan printer sudah menyala.';
+      if (!msg.includes('dibatasi oleh kebijakan keamanan')) {
+        console.error('Print error:', err);
+      }
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Gagal mencetak ke printer. Pastikan Bluetooth aktif dan printer sudah menyala.',
+        text: msg,
       });
     } finally {
       setIsPrinting(false);

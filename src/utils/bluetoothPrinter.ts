@@ -248,10 +248,18 @@ export async function connectBluetoothPrinter(): Promise<{
   }
 
   // Request Bluetooth Device
-  const device = await (navigator as any).bluetooth.requestDevice({
-    acceptAllDevices: true,
-    optionalServices: PRINTER_SERVICE_UUIDS,
-  });
+  let device;
+  try {
+    device = await (navigator as any).bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: PRINTER_SERVICE_UUIDS,
+    });
+  } catch (err: any) {
+    if (err.name === 'SecurityError' || err.message?.includes('permissions policy') || err.message?.includes('disallowed')) {
+      throw new Error('Akses Bluetooth dibatasi oleh kebijakan keamanan iframe preview. Buka aplikasi di jendela browser baru (tab baru) untuk menyambungkan printer.');
+    }
+    throw err;
+  }
 
   if (!device || !device.gatt) {
     throw new Error('Gagal memilih perangkat Bluetooth.');
