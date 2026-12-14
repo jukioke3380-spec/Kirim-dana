@@ -457,6 +457,15 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     recipientName = 'PENERIMA TRANSFER';
   }
 
+  // Support BCA Keyboard format: "Ke: EKO WANDI 3880797998"
+  const keMatch = cleanText.match(/Ke\s*[:\-]?\s*([A-Z\s.,']+?)(?:\s+|\n)+([0-9]{8,16})/i);
+  if (keMatch && keMatch[1] && keMatch[2]) {
+    recipientName = keMatch[1].trim().toUpperCase();
+    if (!accountNumber || accountNumber === '-') {
+      accountNumber = keMatch[2].trim();
+    }
+  }
+
   // 6. Extract Destination Bank Name
   let bankName = '';
   // Check tujuanLines first
@@ -531,11 +540,26 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
   let date = getCurrentDateStr();
   let time = getCurrentTimeStr();
 
-  // Match Indonesian date like "15 Oktober 2026" or "1 Nov 2026"
-  const indoDateMatch = cleanText.match(/\b([0-3]?[0-9])\s*(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Ags|Agu|Sep|Okt|Nov|Des)[a-z]*\s*(20[2-3][0-9])\b/i);
+  // Match Indonesian or English date like "15 Oktober 2026" or "12 Dec 2026"
+  const indoDateMatch = cleanText.match(/\b([0-3]?[0-9])\s*(Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Ags|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)[a-z]*\s*(20[2-3][0-9])\b/i);
   if (indoDateMatch) {
-    const monthNames = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'ag', 'sep', 'okt', 'nov', 'des'];
-    const mIdx = monthNames.findIndex((m) => indoDateMatch[2].toLowerCase().startsWith(m));
+    const monthNames = ['jan', 'feb', 'mar', 'apr', ['mei', 'may'], 'jun', 'jul', ['ags', 'agu', 'aug'], 'sep', ['okt', 'oct'], 'nov', ['des', 'dec']];
+    let mIdx = -1;
+    const token = indoDateMatch[2].toLowerCase();
+    for (let i = 0; i < monthNames.length; i++) {
+      const entry = monthNames[i];
+      if (Array.isArray(entry)) {
+        if (entry.some(m => token.startsWith(m))) {
+          mIdx = i;
+          break;
+        }
+      } else {
+        if (token.startsWith(entry)) {
+          mIdx = i;
+          break;
+        }
+      }
+    }
     const mStr = String(mIdx !== -1 ? mIdx + 1 : 1).padStart(2, '0');
     date = `${String(indoDateMatch[1]).padStart(2, '0')}/${mStr}/${indoDateMatch[3]}`;
   } else {

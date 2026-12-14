@@ -40,6 +40,32 @@ Status: Transaksi Berhasil`,
     },
   },
   {
+    id: 'sample-bca-keyboard',
+    title: 'BCA Keyboard Transfer (Scan Resi Baru)',
+    bank: 'BCA',
+    badgeColor: 'bg-blue-700',
+    mockOcrText: `Transfer Berhasil
+Tanggal 12 Dec 2026
+19:15:20
+Ke: EKO WANDI
+3880797998
+Nominal: Rp 1,900,000.00`,
+    defaultData: {
+      bankName: 'BCA',
+      recipientName: 'EKO WANDI',
+      accountNumber: '3880797998',
+      amount: 1900000,
+      adminFee: 5000,
+      totalAmount: 1905000,
+      refNumber: generateRefNumber('BCA'),
+      date: '12/12/2026',
+      time: '19:15:20',
+      notes: 'Transfer Berhasil',
+      sourceApp: 'BCA Mobile',
+      status: 'BERHASIL',
+    },
+  },
+  {
     id: 'sample-dana',
     title: 'DANA (Kirim Uang ke Bank)',
     bank: 'DANA',
