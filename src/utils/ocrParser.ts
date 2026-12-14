@@ -155,9 +155,9 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
   const lines = ocrText
     .split('\n')
     .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+    .filter((l) => l.length > 0 && !/BCA\s*KEYBOARD/i.test(l));
 
-  const cleanText = ocrText.replace(/\r/g, ' ');
+  const cleanText = ocrText.replace(/\r/g, ' ').replace(/BCA\s*KEYBOARD/gi, '');
   const upper = cleanText.toUpperCase();
 
   // 1. Detect Source App
@@ -460,7 +460,10 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
   // Support BCA Keyboard format: "Ke: EKO WANDI 3880797998"
   const keMatch = cleanText.match(/Ke\s*[:\-]?\s*([A-Z\s.,']+?)(?:\s+|\n)+([0-9]{8,16})/i);
   if (keMatch && keMatch[1] && keMatch[2]) {
-    recipientName = keMatch[1].trim().toUpperCase();
+    const rawName = keMatch[1].replace(/BCA\s*KEYBOARD/gi, '').trim().toUpperCase();
+    if (rawName.length > 1) {
+      recipientName = rawName;
+    }
     if (!accountNumber || accountNumber === '-') {
       accountNumber = keMatch[2].trim();
     }
