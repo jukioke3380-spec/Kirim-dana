@@ -498,10 +498,14 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     }
   }
 
+  if (keMatch || upper.includes('BCA KEYBOARD')) {
+    bankName = 'BCA';
+  }
+
   if (!bankName) {
-    if (upper.includes('BANK CENTRAL ASIA')) bankName = 'BCA';
+    if (upper.includes('BANK CENTRAL ASIA') || upper.includes('BCA')) bankName = 'BCA';
     else if (upper.includes('BANK RAKYAT INDONESIA') || upper.includes('BRI')) bankName = 'BRI';
-    else if (upper.includes('BANK MANDIRI') || upper.includes('MANDIRI')) bankName = 'MANDIRI';
+    else if (upper.includes('BANK MANDIRI') || upper.includes('MANDIRI')) bankName = 'BANK MANDIRI';
     else if (upper.includes('BANK NEGARA INDONESIA') || upper.includes('BNI')) bankName = 'BNI';
     else if (upper.includes('BANK SYARIAH INDONESIA') || upper.includes('BSI')) bankName = 'BSI';
     else bankName = 'BRI';
@@ -509,24 +513,40 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
 
   // 7. Extract Nominal (Amount)
   let amount = 0;
-  const amountPatterns = [
-    /(?:NOMINAL|JUMLAH|SEBESAR|TOTAL TRANSAKSI|TOTAL TRANSFER|NILAI|TOTAL PEMBAYARAN|NOMINAL TRANSFER|TRANSFER)\D{0,15}(?:RP\.?|IDR)?\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{2})?)/i,
-    /(?:RP\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{2})?)/i,
-    /([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{2})?)\s*(?:RUPIAH|IDR)/i,
-    /\b([1-9][0-9]{0,2}(?:\.[0-9]{3})+)\b/,
-  ];
+  
+  // Specific check for BCA Nominal format (e.g. "Nominal: Rp 1,900,000.00" or "Rp 65.000.00")
+  const bcaNominalMatch = cleanText.match(/Nominal\s*[:\-]?\s*(?:RP\.?|IDR)?\s*([0-9.,]+)/i);
+  if (bcaNominalMatch && bcaNominalMatch[1]) {
+    let rawAmt = bcaNominalMatch[1].replace(/\.[0]{2}$|,?[0]{2}$/, '');
+    const parsed = parseInt(rawAmt.replace(/[^0-9]/g, ''), 10);
+    if (parsed >= 1000 && parsed <= 500000000) {
+      amount = parsed;
+    }
+  }
 
-  for (const pat of amountPatterns) {
-    const match = cleanText.match(pat);
-    if (match && match[1]) {
-      let rawNumStr = match[1];
-      if (rawNumStr.includes(',') && rawNumStr.indexOf(',') === rawNumStr.length - 3) {
-        rawNumStr = rawNumStr.substring(0, rawNumStr.indexOf(','));
-      }
-      const parsed = parseInt(rawNumStr.replace(/[^0-9]/g, ''), 10);
-      if (parsed >= 1000 && parsed <= 500000000) {
-        amount = parsed;
-        break;
+  if (!amount) {
+    const amountPatterns = [
+      /(?:NOMINAL|JUMLAH|SEBESAR|TOTAL TRANSAKSI|TOTAL TRANSFER|NILAI|TOTAL PEMBAYARAN|NOMINAL TRANSFER|TRANSFER)\D{0,15}(?:RP\.?|IDR)?\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,][0-9]{2})?)/i,
+      /(?:RP\.?|IDR)\s*([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{2})?)/i,
+      /([0-9]{1,3}(?:[.,][0-9]{3})+(?:[.,][0-9]{2})?)\s*(?:RUPIAH|IDR)/i,
+      /\b([1-9][0-9]{0,2}(?:\.[0-9]{3})+)\b/,
+    ];
+
+    for (const pat of amountPatterns) {
+      const match = cleanText.match(pat);
+      if (match && match[1]) {
+        let rawNumStr = match[1];
+        rawNumStr = rawNumStr.replace(/\.[0]{2}$|,?[0]{2}$/, '');
+        if (rawNumStr.includes(',') && rawNumStr.indexOf(',') === rawNumStr.length - 3) {
+          rawNumStr = rawNumStr.substring(0, rawNumStr.indexOf(','));
+        } else if (rawNumStr.includes('.') && rawNumStr.indexOf('.') === rawNumStr.length - 3) {
+          rawNumStr = rawNumStr.substring(0, rawNumStr.indexOf('.'));
+        }
+        const parsed = parseInt(rawNumStr.replace(/[^0-9]/g, ''), 10);
+        if (parsed >= 1000 && parsed <= 500000000) {
+          amount = parsed;
+          break;
+        }
       }
     }
   }
