@@ -152,12 +152,18 @@ export async function runLocalOcr(
  * Heuristic parser designed for Indonesian Bank & E-Wallet transfer receipts.
  */
 export function parseReceiptText(ocrText: string, settings: AppSettings): Partial<ReceiptData> {
-  const lines = ocrText
+  const sanitizedOcrText = (ocrText || '')
+    .replace(/BCA\s*KEYBOARD/gi, '')
+    .replace(/BCA\s*KEYBOAR/gi, '')
+    .replace(/KEYBOARD/gi, '')
+    .replace(/BCA\s*KEY/gi, '');
+
+  const lines = sanitizedOcrText
     .split('\n')
     .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !/BCA\s*KEYBOARD/i.test(l));
+    .filter((l) => l.length > 0);
 
-  const cleanText = ocrText.replace(/\r/g, ' ').replace(/BCA\s*KEYBOARD/gi, '');
+  const cleanText = sanitizedOcrText.replace(/\r/g, ' ');
   const upper = cleanText.toUpperCase();
 
   // 1. Detect Source App
