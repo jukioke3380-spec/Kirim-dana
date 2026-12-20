@@ -179,7 +179,7 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
   else if (upper.includes('SEABANK')) sourceApp = 'SeaBank';
   else if (upper.includes('JAGO')) sourceApp = 'Bank Jago';
   else if (upper.includes('BSI')) sourceApp = 'BSI Mobile';
-  else if (upper.includes('OCTO') || upper.includes('CIMB') || upper.includes('NIAGA')) sourceApp = 'OCTO CIMB Niaga';
+  else if (upper.includes('OCTO') || upper.includes('CIMB') || upper.includes('NIAGA')) sourceApp = 'CIMB Niaga';
 
   // 2. Extract Reference Number (No. Ref) first
   // Having this first prevents ref digits from being mistakenly extracted as account number!

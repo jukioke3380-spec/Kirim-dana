@@ -45,7 +45,7 @@ Tujuan Penggunaan Dana
       date: '20/12/2026',
       time: '08:09:00',
       notes: 'BI FAST - 02 - Transfer',
-      sourceApp: 'OCTO CIMB Niaga',
+      sourceApp: 'CIMB Niaga',
       status: 'BERHASIL',
     },
   },
