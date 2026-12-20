@@ -490,10 +490,10 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     const tkIdx = lines.findIndex(l => /^Transfer\s+ke/i.test(l));
     if (tkIdx !== -1) {
       if (lines[tkIdx + 1]) {
-        recipientName = lines[tkIdx + 1].replace(/\(Nomor\s+Rekening\)/gi, '').trim().toUpperCase();
+        recipientName = lines[tkIdx + 1].replace(/\(.*?\)/g, '').trim().toUpperCase();
       }
       if (lines[tkIdx + 2]) {
-        bankName = lines[tkIdx + 2].trim().toUpperCase();
+        bankName = lines[tkIdx + 2].replace(/\(.*?\)/g, '').trim().toUpperCase();
       }
       if (lines[tkIdx + 3] && /^[0-9]{8,18}$/.test(lines[tkIdx + 3].replace(/[^0-9]/g, ''))) {
         accountNumber = lines[tkIdx + 3].trim();
