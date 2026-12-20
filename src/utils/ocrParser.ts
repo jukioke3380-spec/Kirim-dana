@@ -478,21 +478,21 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     }
   }
 
-  // Support OCTO CIMB Niaga format
-  if (sourceApp === 'OCTO CIMB Niaga') {
-    if (!senderBank) senderBank = 'CIMB NIAGA';
+  // Support CIMB Niaga format
+  if (sourceApp === 'CIMB Niaga') {
+    senderBank = 'CIMB NIAGA';
 
     const transferDari = cleanText.match(/Transfer\s+dari\s+([A-Z\s.,']+?)(?:\s+Jenis|\s+Waktu|\s+Tujuan|\s+IDR|$)/i);
-    if (transferDari && transferDari[1] && !senderName) {
+    if (transferDari && transferDari[1]) {
       senderName = transferDari[1].trim().toUpperCase();
     }
 
     const tkIdx = lines.findIndex(l => /^Transfer\s+ke/i.test(l));
     if (tkIdx !== -1) {
-      if (lines[tkIdx + 1] && (!recipientName || recipientName === 'PENERIMA TRANSFER')) {
+      if (lines[tkIdx + 1]) {
         recipientName = lines[tkIdx + 1].replace(/\(Nomor\s+Rekening\)/gi, '').trim().toUpperCase();
       }
-      if (lines[tkIdx + 2] && (!bankName || bankName === 'BRI')) {
+      if (lines[tkIdx + 2]) {
         bankName = lines[tkIdx + 2].trim().toUpperCase();
       }
       if (lines[tkIdx + 3] && /^[0-9]{8,18}$/.test(lines[tkIdx + 3].replace(/[^0-9]/g, ''))) {
