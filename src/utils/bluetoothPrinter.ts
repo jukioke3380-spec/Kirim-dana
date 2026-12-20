@@ -138,11 +138,9 @@ export function buildReceiptEscPos(receipt: ReceiptData, settings: AppSettings):
 
   // Transaction Details
   encoder.align('left');
-  encoder.bold(true);
   encoder.twoColumns('Tanggal', receipt.date, cols);
   encoder.twoColumns('Waktu', receipt.time + ' WIB', cols);
   encoder.twoColumns('No. Ref', receipt.refNumber, cols);
-  encoder.twoColumns('Metode', receipt.sourceApp || 'Transfer Bank', cols);
   encoder.bold(false);
   encoder.divider('-', cols);
 

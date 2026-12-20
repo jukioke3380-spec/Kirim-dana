@@ -101,14 +101,7 @@ export const ReceiptCard = React.forwardRef<HTMLDivElement, ReceiptCardProps>(
             </span>
           </div>
 
-          {/* Sumber Aplikasi (BCA / Mandiri / dll) */}
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-slate-700">Metode / Saluran</span>
-            <span className="font-black text-slate-900 font-sans bg-slate-200 px-2 py-0.5 rounded text-[11px]">
-              {receipt.sourceApp || 'Transfer Bank'}
-            </span>
           </div>
-        </div>
 
         {/* 3b. Sumber Dana (Pengirim) */}
         {(receipt.senderName || receipt.senderAccount || receipt.senderBank) ? (

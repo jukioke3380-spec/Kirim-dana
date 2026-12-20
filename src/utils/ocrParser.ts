@@ -547,14 +547,27 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
 
   // 7. Extract Nominal (Amount)
   let amount = 0;
-  
-  // Specific check for BCA Nominal format (e.g. "Nominal: Rp 1,900,000.00" or "Rp 65.000.00")
-  const bcaNominalMatch = cleanText.match(/Nominal\s*[:\-]?\s*(?:RP\.?|IDR)?\s*([0-9.,]+)/i);
-  if (bcaNominalMatch && bcaNominalMatch[1]) {
-    let rawAmt = bcaNominalMatch[1].replace(/\.[0]{2}$|,?[0]{2}$/, '');
-    const parsed = parseInt(rawAmt.replace(/[^0-9]/g, ''), 10);
+
+  // General IDR / Nominal check handling decimals, spaces, and oo/00
+  const idrMatch = cleanText.match(/(?:IDR|RP\.?)\s*([0-9.,\sOo]+)/i);
+  if (idrMatch && idrMatch[1]) {
+    let cleanStr = idrMatch[1].replace(/[Oo]/g, '0');
+    cleanStr = cleanStr.replace(/\s+[0]{2}$|\.[0]{2}$|,?[0]{2}$/, '');
+    const parsed = parseInt(cleanStr.replace(/[^0-9]/g, ''), 10);
     if (parsed >= 1000 && parsed <= 500000000) {
       amount = parsed;
+    }
+  }
+  
+  // Specific check for BCA Nominal format (e.g. "Nominal: Rp 1,900,000.00" or "Rp 65.000.00")
+  if (!amount) {
+    const bcaNominalMatch = cleanText.match(/Nominal\s*[:\-]?\s*(?:RP\.?|IDR)?\s*([0-9.,Oo\s]+)/i);
+    if (bcaNominalMatch && bcaNominalMatch[1]) {
+      let rawAmt = bcaNominalMatch[1].replace(/[Oo]/g, '0').replace(/\s+[0]{2}$|\.[0]{2}$|,?[0]{2}$/, '');
+      const parsed = parseInt(rawAmt.replace(/[^0-9]/g, ''), 10);
+      if (parsed >= 1000 && parsed <= 500000000) {
+        amount = parsed;
+      }
     }
   }
 

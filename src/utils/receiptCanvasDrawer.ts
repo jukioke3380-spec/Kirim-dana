@@ -210,7 +210,6 @@ export function generateReceiptCanvas(receipt: ReceiptData, settings?: AppSettin
   const timeStr = receipt?.time ? `${receipt.time} WIB` : '00:00:00 WIB';
   y = drawRow('Waktu Transaksi', `${dateStr} ${timeStr}`, y, { size: 21 });
   y = drawRow('No. Referensi', receipt?.refNumber || 'KD-' + Date.now(), y, { boldVal: true, monoVal: true, size: 22 });
-  y = drawRow('Metode / Saluran', receipt?.sourceApp || 'Transfer Bank', y, { size: 21 });
 
   y += 6;
   drawDashedDivider(y);
