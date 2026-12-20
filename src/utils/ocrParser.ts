@@ -489,8 +489,12 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
 
     const tkIdx = lines.findIndex(l => /^Transfer\s+ke/i.test(l));
     if (tkIdx !== -1) {
-      if (lines[tkIdx + 1]) {
-        recipientName = lines[tkIdx + 1].replace(/\(.*?\)/g, '').trim().toUpperCase();
+      let candidate = lines[tkIdx].replace(/^Transfer\s+ke\s*/i, '');
+      if (!candidate || candidate.length < 2) {
+        candidate = lines[tkIdx + 1] || '';
+      }
+      if (candidate) {
+        recipientName = candidate.replace(/\(.*?\)/g, '').trim().toUpperCase();
       }
       if (lines[tkIdx + 2]) {
         bankName = lines[tkIdx + 2].replace(/\(.*?\)/g, '').trim().toUpperCase();
