@@ -179,6 +179,7 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
   else if (upper.includes('SEABANK')) sourceApp = 'SeaBank';
   else if (upper.includes('JAGO')) sourceApp = 'Bank Jago';
   else if (upper.includes('BSI')) sourceApp = 'BSI Mobile';
+  else if (upper.includes('OCTO') || upper.includes('CIMB') || upper.includes('NIAGA')) sourceApp = 'OCTO CIMB Niaga';
 
   // 2. Extract Reference Number (No. Ref) first
   // Having this first prevents ref digits from being mistakenly extracted as account number!
@@ -463,6 +464,8 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     recipientName = 'PENERIMA TRANSFER';
   }
 
+  let bankName = '';
+
   // Support BCA Keyboard format: "Ke: EKO WANDI 3880797998"
   const keMatch = cleanText.match(/Ke\s*[:\-]?\s*([A-Z\s.,']+?)(?:\s+|\n)+([0-9]{8,16})/i);
   if (keMatch && keMatch[1] && keMatch[2]) {
@@ -475,8 +478,30 @@ export function parseReceiptText(ocrText: string, settings: AppSettings): Partia
     }
   }
 
+  // Support OCTO CIMB Niaga format
+  if (sourceApp === 'OCTO CIMB Niaga') {
+    if (!senderBank) senderBank = 'CIMB NIAGA';
+
+    const transferDari = cleanText.match(/Transfer\s+dari\s+([A-Z\s.,']+?)(?:\s+Jenis|\s+Waktu|\s+Tujuan|\s+IDR|$)/i);
+    if (transferDari && transferDari[1] && !senderName) {
+      senderName = transferDari[1].trim().toUpperCase();
+    }
+
+    const tkIdx = lines.findIndex(l => /^Transfer\s+ke/i.test(l));
+    if (tkIdx !== -1) {
+      if (lines[tkIdx + 1] && (!recipientName || recipientName === 'PENERIMA TRANSFER')) {
+        recipientName = lines[tkIdx + 1].replace(/\(Nomor\s+Rekening\)/gi, '').trim().toUpperCase();
+      }
+      if (lines[tkIdx + 2] && (!bankName || bankName === 'BRI')) {
+        bankName = lines[tkIdx + 2].trim().toUpperCase();
+      }
+      if (lines[tkIdx + 3] && /^[0-9]{8,18}$/.test(lines[tkIdx + 3].replace(/[^0-9]/g, ''))) {
+        accountNumber = lines[tkIdx + 3].trim();
+      }
+    }
+  }
+
   // 6. Extract Destination Bank Name
-  let bankName = '';
   // Check tujuanLines first
   for (const line of tujuanLines) {
     for (const b of KNOWN_BANKS) {

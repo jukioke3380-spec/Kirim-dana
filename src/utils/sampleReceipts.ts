@@ -12,6 +12,44 @@ export interface SampleReceipt {
 
 export const SAMPLE_RECEIPTS: SampleReceipt[] = [
   {
+    id: 'sample-octo-cimb',
+    title: 'OCTO by CIMB Niaga (Transfer BI-FAST)',
+    bank: 'CIMB',
+    badgeColor: 'bg-red-600',
+    mockOcrText: `Sukses!
+Transaksi Anda telah berhasil
+OCTO BY CIMB NIAGA
+NOMINAL
+IDR 100,000 00
+Transfer ke RACHMAT SANAFI
+SeaBank
+901549987738
+Waktu Transaksi
+20 Des 2026 08:09
+Transfer dari
+AHMAD MARZUQI
+Jenis Transfer
+BI FAST
+Tujuan Penggunaan Dana
+02 - Transfer`,
+    defaultData: {
+      senderName: 'AHMAD MARZUQI',
+      senderBank: 'CIMB NIAGA',
+      bankName: 'SEABANK',
+      recipientName: 'RACHMAT SANAFI',
+      accountNumber: '901549987738',
+      amount: 100000,
+      adminFee: 2500,
+      totalAmount: 102500,
+      refNumber: generateRefNumber('OCTO'),
+      date: '20/12/2026',
+      time: '08:09:00',
+      notes: 'BI FAST - 02 - Transfer',
+      sourceApp: 'OCTO CIMB Niaga',
+      status: 'BERHASIL',
+    },
+  },
+  {
     id: 'sample-bca',
     title: 'BCA Mobile (Transfer Antar Bank)',
     bank: 'BCA',
